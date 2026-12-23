@@ -1,6 +1,6 @@
 # Sjim Admin — Laravel 10 + MySQL
 
-Admin panel toko Sjim yang semula berupa halaman statis (`index.html` + `admin.js` + `admin.css` dengan data di `js/data.js`) dikonversi menjadi aplikasi **Laravel 10**, **PHP 8.1**, dan **MySQL**. Tampilan admin dipertahankan sama; yang berubah adalah lapisan penyimpanan datanya.
+Admin panel toko Sjim. Semula berupa halaman statis (`index.html` + `admin.js` + `admin.css` dengan data di `js/data.js`), sekarang menjadi aplikasi **Laravel 10**, **PHP 8.1**, dan **MySQL** dengan tampilan admin bergaya **TailAdmin**.
 
 ## Stack
 
@@ -9,7 +9,8 @@ Admin panel toko Sjim yang semula berupa halaman statis (`index.html` + `admin.j
 | Framework | Laravel 10 |
 | PHP | 8.1 |
 | Database | MySQL 8 |
-| UI admin | Vanilla JS + CSS lama (`public/admin/`) |
+| Tampilan | Blade + Tailwind CSS v4 + Alpine.js (TailAdmin) |
+| Editor data | Vanilla JS (`public/assets/admin/`) |
 | Auth | Session login Laravel (`users` table) |
 
 ## Struktur penting
@@ -17,34 +18,35 @@ Admin panel toko Sjim yang semula berupa halaman statis (`index.html` + `admin.j
 ```
 app/
   Http/Controllers/
-    AuthController.php            # login / logout
-    AdminController.php           # halaman panel admin
-    Api/AdminDataController.php   # GET/POST /api/admin/data
-    Api/UploadController.php      # POST /api/admin/upload (gambar WebP/PNG/JPG)
-    Api/PublicDataController.php  # GET /api/public/data (untuk situs utama)
-    Api/HealthController.php      # GET /api/health
-  Models/                          # Product, Category, Banner, Group, Rental, Japost, Setting, User
-  Services/StoreDataService.php    # jembatan JSON admin panel <-> tabel MySQL
+    AuthController.php            # masuk / keluar
+    AdminController.php           # dashboard & editor admin
+  Models/                         # Product, Category, Banner, Group, Rental, Japost, Setting, User
+  Services/StoreDataService.php   # jembatan antara editor admin dan tabel MySQL
 database/
-  migrations/                      # skema tabel toko
-  seeders/                         # user admin default + pengaturan awal
-  scripts/import_legacy_sjim.php    # impor data dari database percobaan lama
-resources/views/
-  auth/login.blade.php             # halaman login
-  admin/index.blade.php            # shell panel admin
-public/assets/admin/                  # admin.css & admin.js hasil adaptasi
-legacy-static/                     # file statis versi lama (arsip)
-routes/web.php                     # login, panel, API admin
-routes/api.php                     # API publik + health
+  migrations/                     # skema tabel toko
+  seeders/                        # akun admin default + pengaturan awal
+  scripts/import_legacy_sjim.php   # impor data dari database percobaan lama
+resources/
+  css/app.css                     # tema Tailwind (TailAdmin)
+  js/app.js                       # Alpine + grafik ApexCharts
+  views/
+    layouts/tailadmin.blade.php    # layout admin
+    auth/login.blade.php          # halaman login
+    admin/dashboard.blade.php     # beranda (statistik & grafik)
+    admin/index.blade.php         # editor data
+public/assets/admin/              # admin.css & admin.js editor
+legacy-static/                    # file statis versi lama (arsip)
+routes/web.php
 ```
 
 ## Setup
 
-Prasyarat: PHP 8.1+, Composer, MySQL (mis. bawaan Laragon).
+Prasyarat: PHP 8.1+, Composer, Node.js, MySQL (mis. bawaan Laragon).
 
 ```bash
 # 1. Install dependency
 composer install
+npm install
 
 # 2. Siapkan environment
 copy .env.example .env
@@ -61,13 +63,14 @@ php artisan migrate --seed
 # 5. Folder gambar publik
 php artisan storage:link
 
-# 6. Jalankan
+# 6. Build tampilan lalu jalankan
+npm run build
 php artisan serve
 ```
 
 Buka `http://localhost:8000`.
 
-- `/admin` — dashboard admin (statistik, status sistem, produk terbaru)
+- `/admin` — beranda admin (statistik, grafik, produk terbaru)
 - `/admin/manage` — editor data (produk, banner, kategori, grup, rental, japost, pengaturan)
 
 **Akun admin default**
@@ -80,31 +83,6 @@ Ganti kata sandi:
 ```bash
 # ubah ADMIN_PASSWORD di .env, lalu:
 php artisan db:seed --class=AdminUserSeeder
-```
-
-## API
-
-| Method | Endpoint | Auth | Keterangan |
-| --- | --- | --- | --- |
-| GET | `/api/health` | — | Status aplikasi |
-| GET | `/api/public/data` | — | Semua data toko (JSON) untuk situs utama |
-| GET | `/api/admin/data` | Login | Data toko untuk panel admin |
-| POST | `/api/admin/data` | Login + CSRF | Simpan seluruh data (transaksional) |
-| POST | `/api/admin/upload` | Login + CSRF | Upload gambar ke `storage/app/public/uploads/` |
-
-Gambar disajikan dari `/storage/uploads/...`.
-
-Contoh bentuk data `GET /api/public/data`:
-
-```json
-{
-  "ok": true,
-  "data": {
-    "config": { "brandName": "Sjim", "waNumber": "62812..." },
-    "products": [{ "id": "produk-...", "name": "MLBB PELAJAR", "price": 520000, "discountPrice": 450000 }],
-    "categories": [], "banners": [], "groups": [], "rentals": [], "japosts": []
-  }
-}
 ```
 
 ## Impor data dari database percobaan lama
@@ -133,4 +111,5 @@ Konfigurasi koneksi test ada di `phpunit.xml`.
 
 - Data lama tetap tersimpan di database `sjim_admin` (tidak dihapus).
 - File statis versi lama diarsipkan di `legacy-static/`.
+- Setelah mengubah tampilan Blade, jalankan `npm run build` agar CSS diperbarui.
 - Laravel 10 sudah masuk masa perawatan minimal; pertimbangkan upgrade ke versi terbaru saat siap.
