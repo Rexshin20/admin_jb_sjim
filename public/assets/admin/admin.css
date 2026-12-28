@@ -633,18 +633,22 @@ input[type="number"]::-webkit-inner-spin-button { opacity: .35; }
 @keyframes adm-fade { from { opacity: 0; } to { opacity: 1; } }
 .adm-drawer {
   position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   z-index: 61;
-  width: min(560px, 100vw);
+  width: min(760px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
   display: flex;
   flex-direction: column;
   background: var(--surface);
-  border-left: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
   box-shadow: var(--shadow-modal);
-  animation: adm-slide .22s ease-out both;
+  overflow: hidden;
+  animation: adm-modal-in .18s ease-out both;
 }
+@keyframes adm-modal-in { from { transform: translate(-50%, -47%) scale(.98); opacity: .4; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
 @keyframes adm-slide { from { transform: translateX(24px); opacity: .4; } to { transform: translateX(0); opacity: 1; } }
 .adm-drawer-head {
   display: flex;
@@ -724,7 +728,7 @@ input[type="number"]::-webkit-inner-spin-button { opacity: .35; }
   animation: adm-toast-in .22s ease-out both;
   pointer-events: none;
 }
-body.adm-drawer-open .adm-toasts { right: calc(min(560px, 100vw) + 18px); }
+body.adm-drawer-open .adm-toasts { right: 18px; }
 .adm-toast svg { width: 16px; height: 16px; margin-top: 2px; color: var(--brand); }
 .adm-toast.is-ok { border-color: #a7f3d0; }
 .adm-toast.is-ok svg { color: var(--success); }

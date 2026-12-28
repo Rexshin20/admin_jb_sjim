@@ -1041,14 +1041,13 @@
         esc((draft.specs || []).join('\n')) + '</textarea>' +
         '<small>Tiap baris tampil sebagai poin spesifikasi di kartu produk &amp; halaman detail.</small></label>' +
       '<div class="adm-section-title">Gambar</div>' +
-      '<div class="adm-form-grid">' +
+      '<div class="adm-form-grid" style="align-items:start">' +
         '<div class="adm-field"><span class="adm-label">Gambar utama (cover) *</span>' + pickerHTML('image', draft.image, 'product') + '</div>' +
         '<div class="adm-field"><span class="adm-label">Galeri foto tambahan</span>' +
           '<div class="adm-gallery" id="prodGallery"></div>' +
           '<small style="margin-top:6px">Tampil sebagai thumbnail di halaman detail (maks 8 foto).</small></div>' +
       '</div>' +
-      '<div class="adm-section-title">Info</div>' +
-      '<p class="adm-help">ID: <code>' + esc(draft.id) + '</code><br>Link detail mengikuti nama produk: <code>#/stock-akun/' + esc(slugify(draft.name || 'akun') + '--' + draft.id) + '</code></p>';
+      '<p class="adm-help" style="margin-top:18px">ID: <code>' + esc(draft.id) + '</code> · Link detail: <code>#/stock-akun/' + esc(slugify(draft.name || 'akun') + '--' + draft.id) + '</code></p>';
 
     openDrawer({
       eyebrow: isNew ? 'Produk baru' : 'Edit produk',
