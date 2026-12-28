@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" dir="ltr" class="dark h-full bg-gray-900">
+<html lang="id">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,28 +7,27 @@
     <meta name="robots" content="noindex, nofollow">
     <title>@yield('title', 'Admin') | Sjim</title>
     <link rel="icon" type="image/png" href="{{ asset('assets/admin/logo.png') }}">
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('assets/admin/tailadmin.css') }}">
     @stack('head')
-    <style>[x-cloak] { display: none !important; }</style>
 </head>
-<body class="font-outfit text-gray-900 dark:text-gray-100">
-<div class="min-h-screen xl:flex" id="admApp" x-data>
+<body class="ta-body">
 
-    {{-- Overlay mobile --}}
-    <div x-show="$store.sidebar.isMobileOpen" x-cloak @click="$store.sidebar.setMobileOpen(false)"
-         class="fixed inset-0 z-40 bg-gray-900/50 xl:hidden"></div>
+<div class="ta-shell" id="admApp">
+    <div class="ta-scrim" id="taScrim"></div>
 
     {{-- Sidebar --}}
-    <aside class="fixed top-0 start-0 z-50 flex h-screen w-[290px] flex-col border-e border-gray-200 bg-white transition-transform duration-200 dark:border-gray-800 dark:bg-gray-900 -translate-x-full xl:translate-x-0"
-           :class="$store.sidebar.isMobileOpen ? 'translate-x-0' : '-translate-x-full rtl:translate-x-full xl:translate-x-0'">
-        <div class="flex items-center gap-2 px-6 py-5">
-            <a href="{{ route('admin') }}" class="inline-flex items-center rounded-xl bg-gray-900 px-3 py-2 dark:bg-gray-800">
-                <img src="{{ asset('assets/admin/logo.png') }}" alt="Sjim" width="150" height="40" class="h-7 w-auto">
+    <aside class="ta-sidebar" id="taSidebar">
+        <div class="ta-brand">
+            <a href="{{ route('admin') }}">
+                <img src="{{ asset('assets/admin/logo.png') }}" alt="Sjim" width="150" height="40">
             </a>
         </div>
 
-        <div class="flex flex-1 flex-col overflow-y-auto pb-4 custom-scrollbar">
-            <nav id="admNav" class="px-6">
+        <div class="ta-nav-scroll">
+            <nav class="ta-nav" id="admNav" aria-label="Menu admin">
                 @php
                     $navGroups = [
                         'Menu' => [
@@ -51,17 +50,14 @@
                 @endphp
 
                 @foreach ($navGroups as $groupTitle => $items)
-                    <div class="mb-6">
-                        <h2 class="mb-4 text-xs uppercase text-gray-400">{{ $groupTitle }}</h2>
-                        <ul class="flex flex-col gap-1">
+                    <div class="ta-nav-group">
+                        <h2 class="ta-nav-title">{{ $groupTitle }}</h2>
+                        <ul class="ta-nav-list">
                             @foreach ($items as $item)
                                 <li>
-                                    <a href="{{ $item['href'] }}" data-nav="{{ $item['nav'] }}"
-                                       class="menu-item group menu-item-inactive">
-                                        <span data-nav-icon class="menu-item-icon-inactive">
-                                            <x-dynamic-component :component="'svg.' . $item['icon']" class="size-6" />
-                                        </span>
-                                        <span class="menu-item-text">{{ $item['label'] }}</span>
+                                    <a href="{{ $item['href'] }}" data-nav="{{ $item['nav'] }}" class="ta-nav-item">
+                                        <span class="ta-nav-icon"><x-dynamic-component :component="'svg.' . $item['icon']" /></span>
+                                        <span>{{ $item['label'] }}</span>
                                     </a>
                                 </li>
                             @endforeach
@@ -71,94 +67,57 @@
             </nav>
         </div>
 
-        <div class="border-t border-gray-200 px-6 py-4 dark:border-gray-800">
+        <div class="ta-side-foot">
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button type="submit" class="menu-item group menu-item-inactive w-full">
-                    <span class="menu-item-icon-inactive"><x-svg.log-out class="size-6" /></span>
-                    <span class="menu-item-text">Keluar</span>
+                <button type="submit" class="ta-logout-btn">
+                    <x-svg.log-out />
+                    <span>Keluar</span>
                 </button>
             </form>
         </div>
     </aside>
 
     {{-- Area utama --}}
-    <div class="flex min-w-0 flex-1 flex-col transition-all duration-300 xl:ms-[290px]">
-        {{-- Header --}}
-        <header class="sticky top-0 z-40 flex w-full border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
-            <div class="flex grow items-center justify-between px-4 py-3 md:px-6">
-                <div class="flex items-center gap-3">
-                    <button @click="$store.sidebar.toggleMobileOpen()" type="button" aria-label="Buka menu"
-                            class="grid size-10 place-items-center rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-100 xl:hidden dark:border-gray-800 dark:text-gray-400 dark:hover:bg-gray-800">
-                        <x-svg.menu class="size-5" />
-                    </button>
-                    <div>
-                        <h1 id="viewTitle" class="text-lg font-semibold text-gray-800 dark:text-white/90">@yield('page-title', 'Dashboard')</h1>
-                        <p id="viewSub" class="text-theme-xs text-gray-500 dark:text-gray-400">@yield('page-subtitle', '')</p>
-                    </div>
+    <div class="ta-main">
+        <header class="ta-topbar">
+            <div class="ta-topbar-left">
+                <button type="button" class="ta-menu-btn" id="taMenuBtn" aria-label="Buka menu">
+                    <x-svg.menu />
+                </button>
+                <div>
+                    <h1 class="ta-topbar-title" id="viewTitle">@yield('page-title', 'Dashboard')</h1>
+                    <p class="ta-topbar-sub" id="viewSub">@yield('page-subtitle', '')</p>
                 </div>
+            </div>
 
-                <div class="flex items-center gap-3">
-                    <div class="relative" x-data="dropdown" @click.outside="close()">
-                        <button @click="toggle()" type="button"
-                                class="flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-gray-100 dark:hover:bg-gray-800">
-                            <span class="grid size-9 place-items-center rounded-full bg-brand-50 text-sm font-semibold text-brand-500 dark:bg-brand-500/15 dark:text-brand-400">{{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}</span>
-                            <span class="hidden text-left sm:block">
-                                <span class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ auth()->user()->name ?? 'Admin' }}</span>
-                                <span class="block text-xs text-gray-500 dark:text-gray-400">Administrator</span>
-                            </span>
-                            <x-svg.chevron-down class="hidden size-4 text-gray-500 sm:block" />
-                        </button>
-                        <div x-show="open" x-cloak
-                             class="absolute right-0 mt-2 w-48 rounded-xl border border-gray-200 bg-white p-1.5 shadow-theme-lg dark:border-gray-800 dark:bg-gray-900">
-                            <form method="POST" action="{{ route('logout') }}">
-                                @csrf
-                                <button type="submit" class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5">
-                                    <x-svg.log-out class="size-4" /> Keluar
-                                </button>
-                            </form>
-                        </div>
-                    </div>
+            <div class="ta-user">
+                <button type="button" class="ta-user-btn" id="taUserBtn" aria-label="Menu pengguna">
+                    <span class="ta-avatar">{{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}</span>
+                    <span class="ta-user-meta">
+                        <span class="ta-user-name">{{ auth()->user()->name ?? 'Admin' }}</span>
+                        <span class="ta-user-role">Administrator</span>
+                    </span>
+                    <x-svg.chevron-down />
+                </button>
+                <div class="ta-dropdown-menu" id="taUserMenu">
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit"><x-svg.log-out /> Keluar</button>
+                    </form>
                 </div>
             </div>
         </header>
 
-        {{-- Konten --}}
-        <main class="flex-1 p-4 md:p-6">
-            <div class="mx-auto max-w-(--breakpoint-2xl)">
+        <main class="ta-content">
+            <div class="ta-content-inner">
                 @yield('content')
             </div>
         </main>
     </div>
 </div>
 
-<script>
-    (function () {
-        function currentNav() {
-            if (window.location.pathname.indexOf('/admin/manage') === 0) {
-                return (window.location.hash || '#/dashboard').replace(/^#\/?/, '') || 'dashboard';
-            }
-            if (window.location.pathname.replace(/\/$/, '') === '/admin') return 'dashboard';
-            return '';
-        }
-        function paint() {
-            var current = currentNav();
-            document.querySelectorAll('[data-nav]').forEach(function (link) {
-                var active = link.getAttribute('data-nav') === current;
-                link.classList.toggle('menu-item-active', active);
-                link.classList.toggle('menu-item-inactive', !active);
-                var icon = link.querySelector('[data-nav-icon]');
-                if (icon) {
-                    icon.classList.toggle('menu-item-icon-active', active);
-                    icon.classList.toggle('menu-item-icon-inactive', !active);
-                }
-            });
-        }
-        window.addEventListener('hashchange', paint);
-        document.addEventListener('DOMContentLoaded', paint);
-        paint();
-    })();
-</script>
+<script src="{{ asset('assets/admin/layout.js') }}"></script>
 @stack('scripts')
 </body>
 </html>

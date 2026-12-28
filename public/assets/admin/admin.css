@@ -37,10 +37,10 @@
 [hidden] { display: none !important; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
-.adm-content a, .adm-drawer a, .adm-modal a, .adm-toasts a { color: var(--brand-dark); text-decoration: none; }
-.adm-content a:hover, .adm-drawer a:hover, .adm-modal a:hover, .adm-toasts a:hover { color: var(--brand); }
+#admContent a, .adm-drawer a, .adm-modal a, .adm-toasts a { color: var(--brand-dark); text-decoration: none; }
+#admContent a:hover, .adm-drawer a:hover, .adm-modal a:hover, .adm-toasts a:hover { color: var(--brand); }
 img { display: block; max-width: 100%; }
-.adm-content svg, .adm-drawer svg, .adm-modal svg, .adm-toasts svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+#admContent svg, .adm-drawer svg, .adm-modal svg, .adm-toasts svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 #admContent, .adm-drawer, .adm-modal, .adm-toasts { font-family: var(--font); font-size: 14px; line-height: 1.5; color: var(--text); }
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
@@ -274,7 +274,7 @@ img { display: block; max-width: 100%; }
   white-space: nowrap;
 }
 .adm-dirty i { width: 6px; height: 6px; border-radius: 99px; background: currentColor; }
-.adm-content { flex: 1; padding: 24px 28px 60px; max-width: 1360px; width: 100%; }
+#admContent { width: 100%; }
 
 /* ---------- Buttons ---------- */
 .adm-btn {
@@ -316,10 +316,10 @@ img { display: block; max-width: 100%; }
   border-radius: 8px;
   border: 1px solid transparent;
   background: transparent;
-  color: var(--muted);
+  color: #d0d5dd;
   transition: background-color .15s ease, color .15s ease;
 }
-.adm-icon-btn:hover { background: var(--surface-3); color: var(--text); }
+.adm-icon-btn:hover { background: var(--surface-3); color: #fff; }
 .adm-icon-btn.is-danger:hover { background: var(--danger-soft); color: #dc2626; }
 .adm-icon-btn svg { width: 16px; height: 16px; }
 
@@ -787,7 +787,7 @@ body.adm-drawer-open .adm-toasts { right: calc(min(560px, 100vw) + 18px); }
   .adm-main { margin-left: 0; }
   .adm-menu-btn { display: grid; }
   .adm-top { padding: 12px 16px; }
-  .adm-content { padding: 18px 16px 50px; }
+  #admContent { width: 100%; }
   .adm-top-title p { display: none; }
 }
 @media (max-width: 640px) {

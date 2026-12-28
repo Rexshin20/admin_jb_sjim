@@ -9,7 +9,7 @@ Admin panel toko Sjim. Semula berupa halaman statis (`index.html` + `admin.js` +
 | Framework | Laravel 10 |
 | PHP | 8.1 |
 | Database | MySQL 8 |
-| Tampilan | Blade + Tailwind CSS v4 + Alpine.js (TailAdmin) |
+| Tampilan | Blade + CSS/JS statis (gaya TailAdmin) |
 | Editor data | Vanilla JS (`public/assets/admin/`) |
 | Auth | Session login Laravel (`users` table) |
 
@@ -27,8 +27,6 @@ database/
   seeders/                        # akun admin default + pengaturan awal
   scripts/import_legacy_sjim.php   # impor data dari database percobaan lama
 resources/
-  css/app.css                     # tema Tailwind (TailAdmin)
-  js/app.js                       # Alpine + grafik ApexCharts
   views/
     layouts/tailadmin.blade.php    # layout admin
     auth/login.blade.php          # halaman login
@@ -41,12 +39,11 @@ routes/web.php
 
 ## Setup
 
-Prasyarat: PHP 8.1+, Composer, Node.js, MySQL (mis. bawaan Laragon).
+Prasyarat: PHP 8.1+, Composer, MySQL (mis. bawaan Laragon). Tanpa Node.js — semua aset sudah statis.
 
 ```bash
 # 1. Install dependency
 composer install
-npm install
 
 # 2. Siapkan environment
 copy .env.example .env
@@ -63,8 +60,7 @@ php artisan migrate --seed
 # 5. Folder gambar publik
 php artisan storage:link
 
-# 6. Build tampilan lalu jalankan
-npm run build
+# 6. Jalankan
 php artisan serve
 ```
 
@@ -111,5 +107,5 @@ Konfigurasi koneksi test ada di `phpunit.xml`.
 
 - Data lama tetap tersimpan di database `sjim_admin` (tidak dihapus).
 - File statis versi lama diarsipkan di `legacy-static/`.
-- Setelah mengubah tampilan Blade, jalankan `npm run build` agar CSS diperbarui.
+- Semua aset tinggal di `public/assets/` — tidak ada langkah build.
 - Laravel 10 sudah masuk masa perawatan minimal; pertimbangkan upgrade ke versi terbaru saat siap.
