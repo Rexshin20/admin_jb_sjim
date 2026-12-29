@@ -22,7 +22,7 @@
     <aside class="ta-sidebar" id="taSidebar">
         <div class="ta-brand">
             <a href="{{ route('admin') }}">
-                <img src="{{ asset('assets/admin/logo.png') }}" alt="Sjim" width="150" height="40">
+                <img src="{{ asset('assets/admin/logo.png') }}" alt="Sjim" width="33" height="40">
             </a>
         </div>
 

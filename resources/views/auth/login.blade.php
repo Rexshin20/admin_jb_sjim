@@ -18,7 +18,7 @@
     <div class="ta-login-inner">
         <div class="ta-login-card">
             <div class="ta-login-logo">
-                <span><img src="{{ asset('assets/admin/logo.png') }}" alt="Sjim" width="150" height="40"></span>
+                <span><img src="{{ asset('assets/admin/logo.png') }}" alt="Sjim" width="33" height="40"></span>
             </div>
 
             <h1 class="ta-login-title">Admin Panel</h1>
