@@ -1,8 +1,8 @@
 @extends('layouts.tailadmin')
 
 @section('title', 'Kelola Toko')
-@section('page-title', 'Dashboard')
-@section('page-subtitle', 'Ringkasan toko Sjim')
+@section('page-title', 'Kelola Toko')
+@section('page-subtitle', '')
 
 @push('head')
     <link rel="stylesheet" href="{{ asset('assets/admin/admin.css') }}">

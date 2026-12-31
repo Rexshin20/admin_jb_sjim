@@ -25,13 +25,14 @@ class StoreDataService
     {
         return [
             'config' => $this->config(),
-            'products' => Product::query()->orderBy('sort_order')->orderBy('id')->get()
+            'products' => Product::query()->with('category')->orderBy('sort_order')->orderBy('id')->get()
                 ->values()
                 ->map(fn (Product $p, int $i) => [
                     'idx' => $i + 1,
                     'id' => $p->public_id,
                     'name' => $p->name,
-                    'game' => (string) $p->game,
+                    'categoryId' => (string) ($p->category?->public_id ?? ''),
+                    'game' => (string) ($p->category?->label ?? $p->game),
                     'price' => (int) $p->price,
                     'discountPrice' => (int) $p->discount_price,
                     'rating' => (int) $p->rating,
@@ -105,13 +106,40 @@ class StoreDataService
         DB::transaction(function () use ($data) {
             $this->saveConfig((array) ($data['config'] ?? []));
 
-            $this->syncCollection(Product::class, $data['products'] ?? [], function (array $item) {
+            // Sync master kategori dulu supaya produk bisa langsung mengacu ke category_id.
+            $this->syncCollection(Category::class, $data['categories'] ?? [], function (array $item) {
+                $label = $this->str($item['label'] ?? '') ?: 'Game';
+
+                return [
+                    'label' => $label,
+                    'slug' => $this->str($item['slug'] ?? '') ?: Str::slug($label),
+                    'image' => $this->str($item['image'] ?? ''),
+                ];
+            });
+
+            $categories = Category::query()->get(['id', 'public_id', 'label', 'slug']);
+            $catByPublicId = [];
+            $catByKey = [];
+            foreach ($categories as $cat) {
+                $catByPublicId[$cat->public_id] = $cat;
+                $catByKey[strtolower(trim($cat->label))] = $cat;
+                $catByKey[strtolower(trim($cat->slug))] = $cat;
+            }
+
+            $this->syncCollection(Product::class, $data['products'] ?? [], function (array $item) use ($catByPublicId, $catByKey) {
                 $specs = $this->cleanStringList($item['specs'] ?? []);
                 $images = $this->cleanStringList($item['images'] ?? []);
 
+                $catPublicId = $this->str($item['categoryId'] ?? '');
+                $gameText = $this->str($item['game'] ?? '');
+                $cat = ($catPublicId !== '' && isset($catByPublicId[$catPublicId]))
+                    ? $catByPublicId[$catPublicId]
+                    : ($catByKey[strtolower($gameText)] ?? null);
+
                 return [
+                    'category_id' => $cat?->id,
                     'name' => $this->str($item['name'] ?? '') ?: 'Akun Game',
-                    'game' => $this->str($item['game'] ?? ''),
+                    'game' => $cat ? $cat->label : $gameText,
                     'badge' => $this->str($item['badge'] ?? ''),
                     'price' => max(0, (int) ($item['price'] ?? 0)),
                     'discount_price' => max(0, (int) ($item['discountPrice'] ?? 0)),
@@ -126,16 +154,6 @@ class StoreDataService
             // Catat tanggal terjual saat status berubah (dipakai untuk laporan penghasilan).
             Product::query()->where('sold', true)->whereNull('sold_at')->update(['sold_at' => now()]);
             Product::query()->where('sold', false)->whereNotNull('sold_at')->update(['sold_at' => null]);
-
-            $this->syncCollection(Category::class, $data['categories'] ?? [], function (array $item) {
-                $label = $this->str($item['label'] ?? '') ?: 'Game';
-
-                return [
-                    'label' => $label,
-                    'slug' => $this->str($item['slug'] ?? '') ?: Str::slug($label),
-                    'image' => $this->str($item['image'] ?? ''),
-                ];
-            });
 
             $this->syncCollection(Banner::class, $data['banners'] ?? [], function (array $item, int $order) {
                 return [

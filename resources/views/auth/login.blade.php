@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" href="{{ asset('assets/admin/logo.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('assets/admin/tailadmin.css') }}">
 </head>
 <body class="ta-body">
@@ -18,11 +18,11 @@
     <div class="ta-login-inner">
         <div class="ta-login-card">
             <div class="ta-login-logo">
-                <span><img src="{{ asset('assets/admin/logo.png') }}" alt="Sjim" width="33" height="40"></span>
+                <span class="ta-login-mark"><img src="{{ asset('assets/admin/logo.png') }}" alt="Sjim" width="28" height="34"></span>
             </div>
 
-            <h1 class="ta-login-title">Admin Panel</h1>
-            <p class="ta-login-sub">Masuk untuk mengelola toko Sjim.</p>
+            <h1 class="ta-login-title">SJIM Admin</h1>
+            <p class="ta-login-sub">Masuk untuk melanjutkan.</p>
 
             <form method="POST" action="{{ route('login.attempt') }}" class="ta-login-form" autocomplete="off">
                 @csrf

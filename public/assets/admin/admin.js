@@ -599,7 +599,7 @@
     dashboard: { title: 'Dashboard', sub: 'Ringkasan toko & status publikasi' },
     produk: { title: 'Produk / Stock Akun', sub: 'Kelola akun, harga, spesifikasi, dan gambar' },
     banner: { title: 'Banner', sub: 'Slider promo di bagian atas beranda' },
-    kategori: { title: 'Kategori Game', sub: 'Kartu game di beranda & filter stock' },
+    kategori: { title: 'Jenis Game', sub: 'Master data game untuk produk, rental, dan japost' },
     rental: { title: 'Rental Akun', sub: 'Daftar akun sewaan' },
     japost: { title: 'Japost', sub: 'Daftar akun titip jual' },
     grup: { title: 'Grup & Komunitas', sub: 'Daftar link grup di halaman #/grup' },
@@ -818,29 +818,27 @@
       body;
   };
 
-  // ---------- Kategori Game ----------
+  // ---------- Jenis Game ----------
   VIEW_RENDER.kategori = function () {
     var items = state.data.categories;
     var body;
     if (items.length) {
       body = '<div class="adm-cards">' + items.map(function (c) {
-        var count = state.data.products.filter(function (p) { return p.game === c.label; }).length;
+        var count = state.data.products.filter(function (p) { return p.categoryId === c.id || (!p.categoryId && p.game === c.label); }).length;
         return '<article class="adm-media-card">' +
           '<div class="adm-media-preview is-square">' + (c.image ? '<img src="' + esc(imageSrc(c.image)) + '" alt="" loading="lazy">' : '') + '</div>' +
-          '<div class="adm-media-body"><b>' + esc(c.label) + '</b><span>ID: <code class="code">' + esc(c.id) + '</code> · slug: ' + esc(c.slug) + '</span></div>' +
+          '<div class="adm-media-body"><b>' + esc(c.label) + '</b></div>' +
           '<div class="adm-media-foot"><span class="adm-pill adm-pill--game">' + count + ' produk</span><span>' +
-            '<button type="button" class="adm-icon-btn" data-act="edit-kategori" data-id="' + esc(c.id) + '" title="Edit kategori" aria-label="Edit kategori">' + ico('edit', 16) + '</button>' +
-            '<button type="button" class="adm-icon-btn is-danger" data-act="del-kategori" data-id="' + esc(c.id) + '" title="Hapus kategori" aria-label="Hapus kategori">' + ico('trash', 16) + '</button>' +
+            '<button type="button" class="adm-icon-btn" data-act="edit-kategori" data-id="' + esc(c.id) + '" title="Edit jenis game" aria-label="Edit jenis game">' + ico('edit', 16) + '</button>' +
+            '<button type="button" class="adm-icon-btn is-danger" data-act="del-kategori" data-id="' + esc(c.id) + '" title="Hapus jenis game" aria-label="Hapus jenis game">' + ico('trash', 16) + '</button>' +
           '</span></div></article>';
       }).join('') + '</div>';
     } else {
-      body = '<div class="adm-empty">' + ico('box', 26) + '<b>Belum ada kategori</b><p>Tambahkan kategori game (Free Fire, Mobile Legends, ROBLOX, dll).</p>' +
-        '<button type="button" class="adm-btn adm-btn--primary" data-act="add-kategori">' + ico('plus', 16) + ' Tambah Kategori</button></div>';
+      body = '<div class="adm-empty">' + ico('box', 26) + '<b>Belum ada jenis game</b><p>Tambahkan game seperti Free Fire, Mobile Legends, atau Roblox.</p>' +
+        '<button type="button" class="adm-btn adm-btn--primary" data-act="add-kategori">' + ico('plus', 16) + ' Tambah Jenis Game</button></div>';
     }
-    return '<div class="adm-callout" style="margin-bottom:16px">' + ico('info', 16) +
-        '<div>Kategori tampil di panel <b>Pilih Game Favoritmu</b> di beranda, filter chip Stock Akun, dan halaman <code>#/kategori/&lt;id&gt;</code>. Label kategori harus sama dengan field <b>Game</b> pada produk agar produknya muncul di kategori tersebut.</div></div>' +
-      '<div class="adm-toolbar"><span class="adm-count-note">' + items.length + ' kategori</span><span class="adm-spacer"></span>' +
-        '<button type="button" class="adm-btn adm-btn--primary" data-act="add-kategori">' + ico('plus', 16) + ' Tambah Kategori</button></div>' +
+    return '<div class="adm-toolbar"><span class="adm-count-note">' + items.length + ' game</span><span class="adm-spacer"></span>' +
+        '<button type="button" class="adm-btn adm-btn--primary" data-act="add-kategori">' + ico('plus', 16) + ' Tambah Jenis Game</button></div>' +
       body;
   };
 
@@ -851,26 +849,22 @@
     var body;
     if (items.length) {
       body = '<div class="adm-table-wrap"><table class="adm-table"><thead><tr>' +
-          '<th>Grup</th><th>Link / Tujuan</th><th>Tipe</th><th class="col-actions">Aksi</th></tr></thead><tbody>' +
+          '<th>Grup</th><th>Link WhatsApp</th><th class="col-actions">Aksi</th></tr></thead><tbody>' +
         items.map(function (g) {
-          var internal = isInternalUrl(g.url);
           return '<tr>' +
             '<td><div class="adm-prod"><span class="adm-thumb adm-thumb--sq"><img src="' + esc(imageSrc(g.image || 'assets/img/group-icon.png')) + '" alt="" loading="lazy"></span>' +
-              '<div><div class="adm-prod-name">' + esc(g.name) + '</div><div class="adm-prod-sub">ID: ' + esc(g.id) + '</div></div></div></td>' +
-            '<td style="max-width:360px"><div class="adm-prod-sub" style="max-width:360px;-webkit-line-clamp:2;overflow-wrap:anywhere">' + esc(g.url) + '</div></td>' +
-            '<td><span class="adm-pill ' + (internal ? 'adm-pill--game' : 'adm-pill--muted') + '">' + (internal ? 'Internal' : 'Eksternal') + '</span></td>' +
+              '<div class="adm-prod-name">' + esc(g.name) + '</div></div></td>' +
+            '<td style="max-width:420px"><div class="adm-prod-sub" style="max-width:420px;-webkit-line-clamp:2;overflow-wrap:anywhere">' + esc(g.url) + '</div></td>' +
             '<td class="col-actions">' +
               '<button type="button" class="adm-icon-btn" data-act="edit-grup" data-id="' + esc(g.id) + '" title="Edit grup" aria-label="Edit grup">' + ico('edit', 16) + '</button>' +
               '<button type="button" class="adm-icon-btn is-danger" data-act="del-grup" data-id="' + esc(g.id) + '" title="Hapus grup" aria-label="Hapus grup">' + ico('trash', 16) + '</button>' +
             '</td></tr>';
         }).join('') + '</tbody></table></div>';
     } else {
-      body = '<div class="adm-empty">' + ico('users', 26) + '<b>Belum ada grup</b><p>Tambahkan link grup WhatsApp, TikTok, atau halaman internal.</p>' +
+      body = '<div class="adm-empty">' + ico('users', 26) + '<b>Belum ada grup</b><p>Tambahkan link grup WhatsApp.</p>' +
         '<button type="button" class="adm-btn adm-btn--primary" data-act="add-grup">' + ico('plus', 16) + ' Tambah Grup</button></div>';
     }
-    return '<div class="adm-callout" style="margin-bottom:16px">' + ico('info', 16) +
-        '<div>Daftar ini tampil di halaman <code>#/grup</code>. Isi URL dengan <code>https://…</code> untuk link luar (buka tab baru), atau <code>#/stock-akun</code> untuk halaman internal situs.</div></div>' +
-      '<div class="adm-toolbar"><span class="adm-count-note">' + items.length + ' grup</span><span class="adm-spacer"></span>' +
+    return '<div class="adm-toolbar"><span class="adm-count-note">' + items.length + ' grup</span><span class="adm-spacer"></span>' +
         '<button type="button" class="adm-btn adm-btn--primary" data-act="add-grup">' + ico('plus', 16) + ' Tambah Grup</button></div>' +
       body;
   };
@@ -1006,9 +1000,16 @@
       price: 0, discountPrice: 0, rating: 5, badge: '', specs: [], sold: false, image: '', images: []
     };
     var gallery = (Array.isArray(draft.images) ? draft.images : []).filter(function (x) { return x && x !== draft.image; });
-    var game = draft.game || '';
-    var games = gameLabels();
-    if (game && games.indexOf(game) === -1) games.push(game);
+    var cats = Array.isArray(state.data.categories) ? state.data.categories : [];
+    var matchedCat = null;
+    for (var ci = 0; ci < cats.length; ci++) {
+      if ((draft.categoryId && cats[ci].id === draft.categoryId) ||
+          (!draft.categoryId && draft.game && cats[ci].label.toLowerCase() === String(draft.game).toLowerCase())) {
+        matchedCat = cats[ci];
+        break;
+      }
+    }
+    var selectedCatId = matchedCat ? matchedCat.id : (cats[0] ? cats[0].id : '');
     var badgeList = '<datalist id="badgeList">' + BADGE_OPTIONS.map(function (b) { return '<option value="' + esc(b) + '">'; }).join('') + '</datalist>';
 
     var body =
@@ -1017,8 +1018,8 @@
       '<div class="adm-form-grid">' +
         '<label class="adm-field span-2"><span>Nama produk / akun *</span>' +
           '<input type="text" data-f="name" value="' + esc(draft.name) + '" placeholder="Contoh: MLBB PELAJAR" maxlength="120" autocomplete="off"></label>' +
-        '<label class="adm-field"><span>Game (kategori) *</span><select data-f="game">' +
-          games.map(function (g) { return '<option value="' + esc(g) + '"' + (g === game ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') +
+        '<label class="adm-field"><span>Jenis Game *</span><select data-f="categoryId">' +
+          cats.map(function (c) { return '<option value="' + esc(c.id) + '"' + (c.id === selectedCatId ? ' selected' : '') + '>' + esc(c.label) + '</option>'; }).join('') +
         '</select></label>' +
         '<label class="adm-field"><span>Badge</span>' +
           '<input type="text" data-f="badge" list="badgeList" value="' + esc(draft.badge || '') + '" placeholder="PELAJAR / BEST SELLER / LIMITED" autocomplete="off">' + badgeList +
@@ -1046,8 +1047,7 @@
         '<div class="adm-field"><span class="adm-label">Galeri foto tambahan</span>' +
           '<div class="adm-gallery" id="prodGallery"></div>' +
           '<small style="margin-top:6px">Tampil sebagai thumbnail di halaman detail (maks 8 foto).</small></div>' +
-      '</div>' +
-      '<p class="adm-help" style="margin-top:18px">ID: <code>' + esc(draft.id) + '</code> · Link detail: <code>#/stock-akun/' + esc(slugify(draft.name || 'akun') + '--' + draft.id) + '</code></p>';
+      '</div>';
 
     openDrawer({
       eyebrow: isNew ? 'Produk baru' : 'Edit produk',
@@ -1086,7 +1086,13 @@
           if (!cover) return showFormError(root, 'Gambar utama (cover) wajib dipilih.');
           var item = clone(draft);
           item.name = name;
-          item.game = trim(readF('game')) || (state.data.categories[0] && state.data.categories[0].label) || 'Mobile Legends';
+          var chosenCatId = trim(readF('categoryId'));
+          var chosenCat = null;
+          for (var cIdx = 0; cIdx < cats.length; cIdx++) {
+            if (cats[cIdx].id === chosenCatId) { chosenCat = cats[cIdx]; break; }
+          }
+          item.categoryId = chosenCat ? chosenCat.id : (cats[0] ? cats[0].id : '');
+          item.game = chosenCat ? chosenCat.label : (cats[0] ? cats[0].label : '');
           item.badge = trim(readF('badge'));
           item.sold = !!readF('sold');
           item.price = price;
@@ -1202,45 +1208,56 @@
     var body =
       '<p class="adm-form-err" id="formErr" hidden></p>' +
       '<div class="adm-form-grid">' +
-        '<label class="adm-field span-2"><span>Label game *</span>' +
+        '<label class="adm-field span-2"><span>Nama game *</span>' +
           '<input type="text" data-f="label" value="' + esc(draft.label || '') + '" placeholder="Contoh: Free Fire" maxlength="40" autocomplete="off">' +
-          '<small>Harus sama persis dengan field <b>Game</b> di produk agar produk muncul di kategori ini.</small></label>' +
-        '<label class="adm-field"><span>ID kategori</span>' +
-          '<input type="text" data-f="id" value="' + esc(draft.id || '') + '" placeholder="category-nama-game" autocomplete="off" spellcheck="false">' +
-          '<small>Dipakai di URL <code>#/kategori/&lt;id&gt;</code>. Huruf kecil, angka, strip. Kosongkan saat menambah untuk otomatis.</small></label>' +
-        '<label class="adm-field"><span>Slug</span>' +
-          '<input type="text" data-f="slug" value="' + esc(draft.slug || '') + '" placeholder="otomatis dari label" autocomplete="off" spellcheck="false">' +
-          '<small>Opsional, dipakai sebagai alternatif URL.</small></label>' +
-        '<div class="adm-field span-2"><span class="adm-label">Ikon / gambar kategori</span>' + pickerHTML('image', draft.image, 'category') + '</div>' +
-      '</div>' +
-      '<div class="adm-callout" style="margin-top:14px">' + ico('info', 16) +
-        '<div>Mengubah label kategori tidak otomatis mengubah field Game di produk. Jika label diganti, sesuaikan produknya lewat menu Produk.</div></div>';
+        '</label>' +
+        '<div class="adm-field span-2"><span class="adm-label">Gambar game</span>' + pickerHTML('image', draft.image, 'category') + '</div>' +
+      '</div>';
 
     openDrawer({
-      eyebrow: isNew ? 'Kategori baru' : 'Edit kategori',
-      title: isNew ? 'Tambah Kategori' : (draft.label || 'Edit Kategori'),
+      eyebrow: isNew ? 'Jenis game baru' : 'Edit jenis game',
+      title: isNew ? 'Tambah Jenis Game' : (draft.label || 'Edit Jenis Game'),
       body: body,
-      foot: drawerFootHTML(isNew ? 'Tambah Kategori' : 'Simpan Perubahan'),
+      foot: drawerFootHTML(isNew ? 'Tambah Jenis Game' : 'Simpan Perubahan'),
       onMount: function (root) {
         bindPicker(root, 'image', 'category');
         bindDrawerActions(root, function () {
           var label = trim(readField(root, 'label'));
-          if (!label) return showFormError(root, 'Label game wajib diisi.');
-          var cid = trim(readField(root, 'id')).toLowerCase();
-          if (!cid) cid = 'category-' + slugify(label);
-          if (!/^[a-z0-9][a-z0-9-]*$/.test(cid)) return showFormError(root, 'ID kategori hanya boleh huruf kecil, angka, dan strip (-).');
-          var duplicate = state.data.categories.some(function (c, i) { return c.id === cid && i !== idx; });
-          if (duplicate) return showFormError(root, 'ID kategori sudah dipakai. Gunakan ID lain.');
-          var slug = trim(readField(root, 'slug')).toLowerCase() || slugify(label);
+          if (!label) return showFormError(root, 'Nama game wajib diisi.');
+          var cid = isNew ? ('category-' + slugify(label)) : (draft.id || ('category-' + slugify(label)));
+          if (isNew) {
+            var baseCid = cid, suffix = 2;
+            while (state.data.categories.some(function (c) { return c.id === cid; })) {
+              cid = baseCid + '-' + suffix++;
+            }
+          }
+          var slug = isNew ? slugify(label) : (draft.slug || slugify(label));
           var item = clone(draft);
           item.id = cid;
           item.label = label;
           item.slug = slug;
           item.image = readField(root, 'image') || '';
-          if (isNew) state.data.categories.push(item); else state.data.categories[idx] = item;
+          if (isNew) state.data.categories.push(item); else {
+            var oldLabel = state.data.categories[idx].label;
+            var oldId = state.data.categories[idx].id;
+            state.data.categories[idx] = item;
+            // Sinkronkan label game pada semua produk, rental, dan japost.
+            (state.data.products || []).forEach(function (p) {
+              if (p.categoryId === oldId || p.categoryId === item.id || (!p.categoryId && p.game === oldLabel)) {
+                p.categoryId = item.id;
+                p.game = item.label;
+              }
+            });
+            (state.data.rentals || []).forEach(function (r) {
+              if (r.game === oldLabel) r.game = item.label;
+            });
+            (state.data.japosts || []).forEach(function (j) {
+              if (j.game === oldLabel) j.game = item.label;
+            });
+          }
           closeDrawer();
           refresh();
-          toast((isNew ? 'Kategori ditambahkan.' : 'Kategori diperbarui.') + ' Menyimpan otomatis…', 'ok');
+          toast((isNew ? 'Jenis game ditambahkan.' : 'Jenis game diperbarui.') + ' Menyimpan otomatis…', 'ok');
         });
       }
     });
@@ -1257,16 +1274,12 @@
     var body =
       '<p class="adm-form-err" id="formErr" hidden></p>' +
       '<div class="adm-form-grid">' +
-        '<label class="adm-field span-2"><span>Nama grup / tombol *</span>' +
+        '<label class="adm-field span-2"><span>Nama grup *</span>' +
           '<input type="text" data-f="name" value="' + esc(draft.name || '') + '" placeholder="Contoh: GRUP TERBUKA 1-30" maxlength="80" autocomplete="off"></label>' +
-        '<label class="adm-field span-2"><span>Link / tujuan *</span>' +
-          '<input type="text" data-f="url" value="' + esc(draft.url || '') + '" placeholder="https://wa.me/628xxx atau #/stock-akun" autocomplete="off" spellcheck="false">' +
-          '<small>Link luar diawali <code>https://</code> (dibuka tab baru). Link internal situs diawali <code>#/</code>, contoh <code>#/stock-akun</code>.</small></label>' +
-        '<div class="span-2"><label class="adm-toggle"><input type="checkbox" data-f="internal"' + (draft.internal || isInternalUrl(draft.url) ? ' checked' : '') + '>' +
-          '<span class="track"></span><span><b>Link internal situs</b><small>Jika aktif, link dibuka di tab yang sama. Jika nonaktif dan diawali https://, dibuka di tab baru.</small></span></label></div>' +
+        '<label class="adm-field span-2"><span>Link WhatsApp *</span>' +
+          '<input type="text" data-f="url" value="' + esc(draft.url || '') + '" placeholder="https://chat.whatsapp.com/... atau https://wa.me/628xxx" autocomplete="off" spellcheck="false"></label>' +
         '<div class="adm-field span-2"><span class="adm-label">Ikon grup (opsional)</span>' + pickerHTML('image', draft.image || '', 'group') + '</div>' +
-      '</div>' +
-      '<p class="adm-help" style="margin-top:14px">Kosongkan ikon untuk memakai ikon default <code>assets/img/group-icon.png</code>.</p>';
+      '</div>';
 
     openDrawer({
       eyebrow: isNew ? 'Grup baru' : 'Edit grup',
@@ -1274,24 +1287,19 @@
       body: body,
       foot: drawerFootHTML(isNew ? 'Tambah Grup' : 'Simpan Perubahan'),
       onMount: function (root) {
-        var urlInput = root.querySelector('[data-f="url"]');
-        var internalBox = root.querySelector('[data-f="internal"]');
-        urlInput.addEventListener('input', function () {
-          if (urlInput.value.charAt(0) === '#') internalBox.checked = true;
-        });
         bindPicker(root, 'image', 'group');
         bindDrawerActions(root, function () {
           var name = trim(readField(root, 'name'));
           if (!name) return showFormError(root, 'Nama grup wajib diisi.');
           var url = trim(readField(root, 'url'));
-          if (!url) return showFormError(root, 'Link / tujuan wajib diisi.');
+          if (!url) return showFormError(root, 'Link WhatsApp wajib diisi.');
           if (url.charAt(0) !== '#' && !/^https?:\/\//i.test(url)) {
-            return showFormError(root, 'Link harus diawali https:// atau #/ (halaman internal situs).');
+            return showFormError(root, 'Link harus diawali https://');
           }
           var item = clone(draft);
           item.name = name;
           item.url = url;
-          item.internal = !!readField(root, 'internal') || isInternalUrl(url);
+          item.internal = isInternalUrl(url);
           item.image = readField(root, 'image') || '';
           if (isNew) state.data.groups.push(item); else state.data.groups[idx] = item;
           closeDrawer();
@@ -1322,7 +1330,7 @@
       '<div class="adm-form-grid">' +
         '<label class="adm-field span-2"><span>Nama akun rental *</span>' +
           '<input type="text" data-f="name" value="' + esc(draft.name || '') + '" placeholder="Contoh: Rental MLBB Sultan" maxlength="120" autocomplete="off"></label>' +
-        '<label class="adm-field"><span>Game (kategori) *</span><select data-f="game">' +
+        '<label class="adm-field"><span>Jenis Game *</span><select data-f="game">' +
           games.map(function (g) { return '<option value="' + esc(g) + '"' + (g === game ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') +
         '</select></label>' +
         '<label class="adm-field"><span>Harga sewa / hari *</span>' +
@@ -1330,8 +1338,7 @@
         '<div class="span-2"><label class="adm-toggle"><input type="checkbox" data-f="booking"' + (draft.booking || draft.status === 'booking' ? ' checked' : '') + '>' +
           '<span class="track"></span><span><b>Sedang booking</b><small>Jika aktif, akun tampil dengan label Booking &amp; masuk filter Booking di halaman Rental.</small></span></label></div>' +
         '<div class="adm-field span-2"><span class="adm-label">Gambar akun *</span>' + pickerHTML('image', draft.image || '', 'rental') + '</div>' +
-      '</div>' +
-      '<p class="adm-help" style="margin-top:14px">ID: <code>' + esc(draft.id) + '</code> · Item rental juga tampil di tab <b>Rental</b> halaman kategori sesuai Game.</p>';
+      '</div>';
 
     openDrawer({
       eyebrow: isNew ? 'Rental baru' : 'Edit rental',
@@ -1385,7 +1392,7 @@
       '<div class="adm-form-grid">' +
         '<label class="adm-field span-2"><span>Nama akun japost *</span>' +
           '<input type="text" data-f="name" value="' + esc(draft.name || '') + '" placeholder="Contoh: Akun MLBB Collector" maxlength="120" autocomplete="off"></label>' +
-        '<label class="adm-field"><span>Game (kategori) *</span><select data-f="game">' +
+        '<label class="adm-field"><span>Jenis Game *</span><select data-f="game">' +
           games.map(function (g) { return '<option value="' + esc(g) + '"' + (g === game ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') +
         '</select></label>' +
         '<label class="adm-field"><span>Harga (opsional)</span>' +

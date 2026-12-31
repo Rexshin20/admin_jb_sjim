@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" href="{{ asset('assets/admin/logo.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('assets/admin/tailadmin.css') }}">
     @stack('head')
 </head>
@@ -21,8 +21,14 @@
     {{-- Sidebar --}}
     <aside class="ta-sidebar" id="taSidebar">
         <div class="ta-brand">
-            <a href="{{ route('admin') }}">
-                <img src="{{ asset('assets/admin/logo.png') }}" alt="Sjim" width="33" height="40">
+            <a href="{{ route('admin') }}" class="ta-brand-link">
+                <span class="ta-brand-mark">
+                    <img src="{{ asset('assets/admin/logo.png') }}" alt="Sjim" width="24" height="28">
+                </span>
+                <span class="ta-brand-text">
+                    <strong>SJIM</strong>
+                    <small>Admin Panel</small>
+                </span>
             </a>
         </div>
 
@@ -35,7 +41,7 @@
                         ],
                         'Master Data' => [
                             ['nav' => 'produk', 'label' => 'Produk', 'href' => route('admin.manage') . '#/produk', 'icon' => 'box'],
-                            ['nav' => 'kategori', 'label' => 'Kategori Game', 'href' => route('admin.manage') . '#/kategori', 'icon' => 'list'],
+                            ['nav' => 'kategori', 'label' => 'Jenis Game', 'href' => route('admin.manage') . '#/kategori', 'icon' => 'list'],
                             ['nav' => 'banner', 'label' => 'Banner', 'href' => route('admin.manage') . '#/banner', 'icon' => 'table'],
                             ['nav' => 'grup', 'label' => 'Grup', 'href' => route('admin.manage') . '#/grup', 'icon' => 'users'],
                         ],

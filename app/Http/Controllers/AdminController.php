@@ -14,7 +14,7 @@ class AdminController extends Controller
 {
     public function dashboard(): View
     {
-        $products = Product::query()->orderBy('sort_order')->orderBy('id')->get();
+        $products = Product::query()->with('category')->orderBy('sort_order')->orderBy('id')->get();
         $available = $products->where('sold', false);
 
         $finalPrice = fn (Product $p) => $p->discount_price > 0 && $p->discount_price < $p->price
@@ -35,7 +35,7 @@ class AdminController extends Controller
         ];
 
         $byGame = $available
-            ->groupBy(fn (Product $p) => $p->game !== '' ? $p->game : 'Tanpa game')
+            ->groupBy(fn (Product $p) => $p->category?->label ?? ($p->game !== '' ? $p->game : 'Tanpa game'))
             ->map(fn ($items, $game) => [
                 'game' => $game,
                 'count' => $items->count(),

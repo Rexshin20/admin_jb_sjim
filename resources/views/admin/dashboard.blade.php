@@ -2,38 +2,36 @@
 
 @section('title', 'Dashboard')
 @section('page-title', 'Dashboard')
-@section('page-subtitle', 'Ringkasan toko Sjim')
+@section('page-subtitle', '')
 
 @section('content')
     @php
         $metrics = [
-            ['title' => 'Total Produk', 'value' => (string) $stats['products'], 'sub' => $stats['available'] . ' tersedia · ' . $stats['sold'] . ' terjual', 'icon' => 'box', 'iconClass' => 'ta-metric-icon--brand'],
-            ['title' => 'Estimasi Nilai Stok', 'value' => 'Rp' . number_format($stats['stockValue'], 0, ',', '.'), 'sub' => 'Dari ' . $stats['available'] . ' akun tersedia', 'icon' => 'target', 'iconClass' => 'ta-metric-icon--success'],
-            ['title' => 'Kategori Game', 'value' => (string) $stats['categories'], 'sub' => $stats['banners'] . ' banner tampil', 'icon' => 'list', 'iconClass' => 'ta-metric-icon--warning'],
-            ['title' => 'Grup & Layanan', 'value' => (string) $stats['groups'], 'sub' => $stats['rentals'] . ' rental · ' . $stats['japosts'] . ' japost', 'icon' => 'users', 'iconClass' => 'ta-metric-icon--info'],
+            ['title' => 'Produk', 'value' => (string) $stats['products'], 'sub' => $stats['available'] . ' tersedia · ' . $stats['sold'] . ' terjual', 'icon' => 'box'],
+            ['title' => 'Nilai Stok', 'value' => 'Rp' . number_format($stats['stockValue'], 0, ',', '.'), 'sub' => $stats['available'] . ' akun tersedia', 'icon' => 'target'],
+            ['title' => 'Kategori', 'value' => (string) $stats['categories'], 'sub' => $stats['banners'] . ' banner aktif', 'icon' => 'list'],
+            ['title' => 'Grup', 'value' => (string) $stats['groups'], 'sub' => $stats['rentals'] . ' rental · ' . $stats['japosts'] . ' japost', 'icon' => 'users'],
         ];
     @endphp
 
     <div class="ta-stack">
         <div class="ta-welcome">
             <div>
-                <h2>Selamat datang, {{ auth()->user()->name ?? 'Admin' }}</h2>
-                <p>{{ now()->locale('id')->translatedFormat('l, d F Y') }} · Semua perubahan tersimpan otomatis.</p>
+                <h2>Halo, {{ auth()->user()->name ?? 'Admin' }}</h2>
+                <p>{{ now()->locale('id')->translatedFormat('l, d F Y') }}</p>
             </div>
-            <a href="{{ route('admin.manage') }}#/produk" class="ta-btn ta-btn--primary">
-                <x-svg.plus />
-                Kelola Toko
-            </a>
         </div>
 
         {{-- Kartu metrik --}}
         <div class="ta-metrics">
             @foreach ($metrics as $m)
                 <div class="ta-metric">
-                    <div class="ta-metric-icon {{ $m['iconClass'] }}">
-                        <x-dynamic-component :component="'svg.' . $m['icon']" />
+                    <div class="ta-metric-top">
+                        <span class="ta-metric-label">{{ $m['title'] }}</span>
+                        <span class="ta-metric-icon">
+                            <x-dynamic-component :component="'svg.' . $m['icon']" />
+                        </span>
                     </div>
-                    <span class="ta-metric-label">{{ $m['title'] }}</span>
                     <span class="ta-metric-value">{{ $m['value'] }}</span>
                     <span class="ta-metric-sub">{{ $m['sub'] }}</span>
                 </div>
@@ -42,18 +40,15 @@
 
         {{-- Penghasilan 30 hari --}}
         <div class="ta-card ta-card-pad">
-            <div class="ta-chart-head" style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px;">
-                <div>
-                    <h3 class="ta-card-title">Penghasilan 30 Hari</h3>
-                    <p class="ta-card-desc">Akun terjual dalam 30 hari terakhir</p>
-                </div>
+            <div class="ta-chart-head" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+                <h3 class="ta-card-title">Penghasilan 30 Hari</h3>
                 <div>
                     <p class="ta-revenue-total">Rp{{ number_format($revenue['total'], 0, ',', '.') }}</p>
-                    <p class="ta-revenue-count">{{ $revenue['count'] }} akun terjual</p>
+                    <p class="ta-revenue-count">{{ $revenue['count'] }} terjual</p>
                 </div>
             </div>
             @if ($revenue['count'] === 0)
-                <p class="ta-chart-note">Belum ada akun terjual dalam 30 hari terakhir.</p>
+                <p class="ta-chart-note">Belum ada penjualan.</p>
             @endif
             <div id="revenueChart"
                  data-labels="{{ json_encode($revenue['labels']) }}"
@@ -65,12 +60,11 @@
             <div class="ta-card ta-card-pad">
                 <div class="ta-chart-head">
                     <h3 class="ta-card-title">Nilai Stok per Game</h3>
-                    <p class="ta-card-desc">Total harga akun tersedia di tiap kategori</p>
                 </div>
                 @if ($byGame->isEmpty())
-                    <div class="ta-empty" style="height:300px;">
+                    <div class="ta-empty" style="height:280px;">
                         <x-svg.bar-chart />
-                        <p>Belum ada produk tersedia untuk digrafikkan.</p>
+                        <p>Belum ada data.</p>
                     </div>
                 @else
                     <div id="stockByGameChart"
@@ -81,7 +75,6 @@
             <div class="ta-card ta-card-pad">
                 <div class="ta-chart-head">
                     <h3 class="ta-card-title">Status Produk</h3>
-                    <p class="ta-card-desc">Akun tersedia vs terjual</p>
                 </div>
                 <div id="statusChart"
                      data-labels="{{ json_encode(['Tersedia', 'Terjual']) }}"
@@ -94,12 +87,11 @@
             <div class="ta-card ta-card-pad">
                 <div class="ta-chart-head">
                     <h3 class="ta-card-title">5 Produk Termahal</h3>
-                    <p class="ta-card-desc">Akun tersedia dengan harga jual tertinggi</p>
                 </div>
                 @if ($topProducts->isEmpty())
-                    <div class="ta-empty" style="height:300px;">
+                    <div class="ta-empty" style="height:280px;">
                         <x-svg.box />
-                        <p>Belum ada produk tersedia.</p>
+                        <p>Belum ada produk.</p>
                     </div>
                 @else
                     <div id="topProductsChart"
@@ -110,7 +102,6 @@
             <div class="ta-card ta-card-pad">
                 <div class="ta-chart-head">
                     <h3 class="ta-card-title">Rata-rata Diskon</h3>
-                    <p class="ta-card-desc">Dari produk yang sedang diskon</p>
                 </div>
                 <div id="discountGaugeChart" data-value="{{ $calc['avgDiscountPct'] }}"></div>
             </div>
@@ -120,10 +111,7 @@
             {{-- Produk terbaru --}}
             <div class="ta-card">
                 <div class="ta-card-head">
-                    <div>
-                        <h3 class="ta-card-title">Produk Terbaru</h3>
-                        <p class="ta-card-desc">5 produk dengan perubahan terakhir</p>
-                    </div>
+                    <h3 class="ta-card-title">Produk Terbaru</h3>
                     <a href="{{ route('admin.manage') }}#/produk" class="ta-btn ta-btn--sm">Lihat semua</a>
                 </div>
                 <div class="ta-card-body">
@@ -169,6 +157,7 @@
                                             <td><span class="ta-price">Rp{{ number_format($p->discount_price > 0 && $p->discount_price < $p->price ? $p->discount_price : $p->price, 0, ',', '.') }}</span></td>
                                             <td>
                                                 <span class="ta-badge {{ $p->sold ? 'ta-badge--error' : 'ta-badge--success' }}">
+                                                    <span class="ta-badge-dot"></span>
                                                     {{ $p->sold ? 'Terjual' : 'Tersedia' }}
                                                 </span>
                                             </td>
@@ -185,10 +174,7 @@
             {{-- Kolom kanan: kalkulasi otomatis --}}
             <div class="ta-card ta-card-pad">
                 <div class="ta-calc-head">
-                    <div>
-                        <h3 class="ta-calc-title">Kalkulasi</h3>
-                        <p class="ta-calc-desc">Dihitung otomatis dari data produk</p>
-                    </div>
+                    <h3 class="ta-calc-title">Ringkasan</h3>
                     <span class="ta-calc-icon"><x-svg.target /></span>
                 </div>
 
