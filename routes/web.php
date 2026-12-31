@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\Api\AccountController;
 use App\Http\Controllers\Api\AdminDataController;
 use App\Http\Controllers\Api\UploadController;
 use App\Http\Controllers\AuthController;
@@ -30,6 +31,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/data', [AdminDataController::class, 'show'])->name('data.show');
         Route::post('/data', [AdminDataController::class, 'update'])->name('data.update');
         Route::post('/upload', [UploadController::class, 'store'])->name('upload');
+        Route::post('/password', [AuthController::class, 'updatePassword'])->name('password.update');
+        Route::get('/account', [AccountController::class, 'show'])->name('account.show');
+        Route::post('/account', [AccountController::class, 'update'])->name('account.update');
     });
 });
 

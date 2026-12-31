@@ -745,7 +745,6 @@
       '<td><button type="button" class="adm-pill ' + (p.sold ? 'adm-pill--sold' : 'adm-pill--ready') + '" data-act="sold-product" data-id="' + esc(p.id) + '" title="Klik untuk ubah status terjual/tersedia">' + (p.sold ? 'Terjual' : 'Tersedia') + '</button></td>' +
       '<td class="col-actions">' +
         '<button type="button" class="adm-icon-btn" data-act="edit-product" data-id="' + esc(p.id) + '" title="Edit produk" aria-label="Edit produk">' + ico('edit', 16) + '</button>' +
-        '<button type="button" class="adm-icon-btn" data-act="dup-product" data-id="' + esc(p.id) + '" title="Duplikat produk" aria-label="Duplikat produk">' + ico('copy', 16) + '</button>' +
         '<button type="button" class="adm-icon-btn is-danger" data-act="del-product" data-id="' + esc(p.id) + '" title="Hapus produk" aria-label="Hapus produk">' + ico('trash', 16) + '</button>' +
       '</td></tr>';
   }
@@ -953,6 +952,23 @@
           field('csNumber', 'Nomor WhatsApp Customer Service', { inputmode: 'numeric', placeholder: '62xxxxxxxxxx' }) +
         '</div>' +
       '</div></section>' +
+      '<section class="adm-card" style="margin-top:18px"><div class="adm-card-head"><div><h2>Akun Admin</h2><p>Nama, email, dan kata sandi login</p></div></div>' +
+        '<div class="adm-card-body">' +
+          '<div class="adm-form-grid">' +
+            '<label class="adm-field"><span>Nama admin</span>' +
+              '<input type="text" id="accName" autocomplete="name" value="' + esc(metaContent('admin-name')) + '" placeholder="Nama admin"></label>' +
+            '<label class="adm-field"><span>Email admin</span>' +
+              '<input type="email" id="accEmail" autocomplete="email" value="' + esc(metaContent('admin-email')) + '" placeholder="admin@contoh.com"></label>' +
+            '<div class="adm-section-title span-2" style="margin:4px 0 0">Ganti Kata Sandi</div>' +
+            '<label class="adm-field"><span>Kata sandi baru</span>' +
+              '<input type="password" id="pwNew" autocomplete="new-password" placeholder="Minimal 8 karakter"></label>' +
+            '<label class="adm-field"><span>Konfirmasi kata sandi baru</span>' +
+              '<input type="password" id="pwConfirm" autocomplete="new-password" placeholder="Ulangi kata sandi baru"></label>' +
+            '<div class="span-2" style="display:flex;justify-content:flex-end"><button type="button" class="adm-btn adm-btn--sm adm-btn--primary" data-act="save-account">' + ico('save', 14) + ' Simpan Perubahan</button></div>' +
+          '</div>' +
+          '<p class="adm-help" style="margin-top:10px">Kosongkan kolom kata sandi jika hanya ingin mengganti nama atau email.</p>' +
+        '</div>' +
+      '</section>' +
       '<details class="adm-card adm-details" style="margin-top:18px">' +
         '<summary><b>Pengaturan lanjutan</b><span class="adm-help">Halaman, jumlah produk, panel grup</span></summary>' +
         '<div class="adm-card-body">' +
@@ -1495,6 +1511,54 @@
     state.pendingUrls = {};
   }
 
+  function metaContent(name) {
+    var meta = document.querySelector('meta[name="' + name + '"]');
+    return meta ? (meta.getAttribute('content') || '') : '';
+  }
+  function setMetaContent(name, value) {
+    var meta = document.querySelector('meta[name="' + name + '"]');
+    if (meta) meta.setAttribute('content', value || '');
+  }
+  function applyAccountUI(account) {
+    if (!account) return;
+    if (account.name != null) {
+      setMetaContent('admin-name', account.name);
+      var nameEls = document.querySelectorAll('.ta-user-name');
+      for (var i = 0; i < nameEls.length; i++) nameEls[i].textContent = account.name;
+      var avatar = document.querySelector('.ta-avatar');
+      if (avatar) avatar.textContent = String(account.name || 'A').trim().charAt(0).toUpperCase() || 'A';
+    }
+    if (account.email != null) setMetaContent('admin-email', account.email);
+  }
+
+  async function saveAccount() {
+    var nameEl = document.getElementById('accName');
+    var emailEl = document.getElementById('accEmail');
+    var neu = document.getElementById('pwNew');
+    var conf = document.getElementById('pwConfirm');
+    if (!nameEl || !emailEl || !neu || !conf) return;
+    var name = nameEl.value.trim();
+    var email = emailEl.value.trim();
+    var n = neu.value, cf = conf.value;
+    if (!name) { toast('Nama admin wajib diisi.', 'err'); nameEl.focus(); return; }
+    if (!/^\S+@\S+\.\S+$/.test(email)) { toast('Format email tidak valid.', 'err'); emailEl.focus(); return; }
+    var payload = { name: name, email: email };
+    if (n || cf) {
+      if (n.length < 8) { toast('Kata sandi baru minimal 8 karakter.', 'err'); neu.focus(); return; }
+      if (n !== cf) { toast('Konfirmasi kata sandi baru tidak cocok.', 'err'); conf.focus(); return; }
+      payload.new_password = n;
+      payload.new_password_confirmation = cf;
+    }
+    try {
+      var res = await apiJson('POST', API_ADMIN + '/account', payload);
+      applyAccountUI(res.account || { name: name, email: email });
+      neu.value = ''; conf.value = '';
+      toast((res && res.message) || 'Akun berhasil diperbarui.', 'ok');
+    } catch (err) {
+      toast((err && err.message) || 'Gagal memperbarui akun.', 'err');
+    }
+  }
+
   async function saveServer(data) {
     var packed = await collectUploads(clone(data));
     var out = packed.data;
@@ -1721,7 +1785,6 @@
       case 'add-product': return openProductDrawer();
       case 'edit-product': return openProductDrawer(id);
       case 'sold-product': return toggleProductSold(id);
-      case 'dup-product': return dupProduct(id);
       case 'del-product': return delProduct(id);
       case 'add-banner': return openBannerDrawer();
       case 'edit-banner': return openBannerDrawer(id);
@@ -1742,6 +1805,7 @@
       case 'export-json': return exportData('json');
       case 'import-file': return importFile();
       case 'reload-file': return reloadFromApi();
+      case 'save-account': return saveAccount();
       default: return undefined;
     }
   }
